@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 vi.mock('~/server/utils/db', () => ({ query: vi.fn(), execute: vi.fn() }))
 import { query, execute } from '~/server/utils/db'
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => vi.clearAllMocks())
 
 describe('GET /api/content', () => {
   it('returns all content items', async () => {

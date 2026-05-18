@@ -17,38 +17,27 @@ describe('POST /api/auth/login', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('returns 401 when user not found', async () => {
+    vi.stubGlobal('readBody', vi.fn().mockResolvedValue({ username: 'nobody', password: 'wrong' }))
     vi.mocked(query).mockResolvedValue([])
     const { default: handler } = await import('~/server/api/auth/login.post')
-    const event = {
-      node: { req: {}, res: {} },
-      readBody: vi.fn().mockResolvedValue({ username: 'nobody', password: 'wrong' }),
-    } as any
-    await expect(handler(event)).rejects.toMatchObject({ statusCode: 401 })
+    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 401 })
   })
 
   it('returns 401 for wrong password', async () => {
+    vi.stubGlobal('readBody', vi.fn().mockResolvedValue({ username: 'admin', password: 'wrong' }))
     vi.mocked(query).mockResolvedValue([{ id: 1, username: 'admin', password: 'hashed' }] as any)
     vi.mocked(bcrypt.compare).mockResolvedValue(false as never)
     const { default: handler } = await import('~/server/api/auth/login.post')
-    const event = {
-      node: { req: {}, res: {} },
-      readBody: vi.fn().mockResolvedValue({ username: 'admin', password: 'wrong' }),
-    } as any
-    await expect(handler(event)).rejects.toMatchObject({ statusCode: 401 })
+    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 401 })
   })
 
   it('returns ok for valid credentials', async () => {
+    vi.stubGlobal('readBody', vi.fn().mockResolvedValue({ username: 'admin', password: 'correct' }))
+    vi.stubGlobal('setCookie', vi.fn())
     vi.mocked(query).mockResolvedValue([{ id: 1, username: 'admin', password: 'hashed' }] as any)
     vi.mocked(bcrypt.compare).mockResolvedValue(true as never)
-    const mockCookieSetter = vi.fn()
     const { default: handler } = await import('~/server/api/auth/login.post')
-    const event = {
-      node: { req: {}, res: { setHeader: mockCookieSetter } },
-      readBody: vi.fn().mockResolvedValue({ username: 'admin', password: 'correct' }),
-    } as any
-    // setCookie is a Nitro global; mock it
-    vi.stubGlobal('setCookie', vi.fn())
-    const result = await handler(event)
+    const result = await handler({} as any)
     expect(result).toMatchObject({ ok: true })
   })
 })
