@@ -29,15 +29,18 @@
                 {{ p.start_at ? p.start_at.slice(0, 10) : '-' }} ~
                 {{ p.end_at ? p.end_at.slice(0, 10) : '-' }}
               </UiTableCell>
-              <UiTableCell class="flex gap-2">
-                <UiButton size="sm" variant="outline" @click="openEdit(p)">수정</UiButton>
-                <UiButton size="sm" variant="destructive" @click="remove(p.id)">삭제</UiButton>
+              <UiTableCell>
+                <div class="flex gap-2">
+                  <UiButton size="sm" variant="outline" @click="openEdit(p)">수정</UiButton>
+                  <UiButton size="sm" variant="destructive" @click="remove(p.id)">삭제</UiButton>
+                </div>
               </UiTableCell>
             </UiTableRow>
           </UiTableBody>
         </UiTable>
       </UiCardContent>
     </UiCard>
+    <p v-if="deleteError" class="mt-2 text-sm text-red-500">{{ deleteError }}</p>
 
     <!-- 팝업 생성/수정 Dialog -->
     <UiDialog v-model:open="dialogOpen">
@@ -58,6 +61,7 @@
             <div><UiLabel>종료일</UiLabel><UiInput v-model="form.end_at" type="date" /></div>
           </div>
         </div>
+        <p v-if="saveError" class="text-sm text-red-500">{{ saveError }}</p>
         <UiDialogFooter>
           <UiButton @click="savePopup">{{ editTarget ? '수정' : '생성' }}</UiButton>
         </UiDialogFooter>
@@ -69,15 +73,13 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', layout: 'admin' })
 
-const popups = ref<any[]>([])
 const dialogOpen = ref(false)
 const editTarget = ref<any>(null)
 const form = reactive({ title: '', body: '', image_url: '', is_active: false, start_at: '', end_at: '' })
+const saveError = ref('')
+const deleteError = ref('')
 
-async function load() {
-  popups.value = await $fetch<any[]>('/api/popup/all')
-}
-await load()
+const { data: popups, refresh: load, error: loadError } = await useFetch<any[]>('/api/popup/all')
 
 function openCreate() {
   editTarget.value = null
@@ -90,17 +92,27 @@ function openEdit(p: any) {
   dialogOpen.value = true
 }
 async function savePopup() {
-  if (editTarget.value) {
-    await $fetch(`/api/popup/${editTarget.value.id}`, { method: 'PUT', body: form })
-  } else {
-    await $fetch('/api/popup', { method: 'POST', body: form })
+  saveError.value = ''
+  try {
+    if (editTarget.value) {
+      await $fetch(`/api/popup/${editTarget.value.id}`, { method: 'PUT', body: form })
+    } else {
+      await $fetch('/api/popup', { method: 'POST', body: form })
+    }
+    dialogOpen.value = false
+    await load()
+  } catch (e: any) {
+    saveError.value = e.data?.message ?? '저장에 실패했습니다.'
   }
-  dialogOpen.value = false
-  await load()
 }
 async function remove(id: number) {
   if (!confirm('삭제하시겠습니까?')) return
-  await $fetch(`/api/popup/${id}`, { method: 'DELETE' })
-  await load()
+  deleteError.value = ''
+  try {
+    await $fetch(`/api/popup/${id}`, { method: 'DELETE' })
+    await load()
+  } catch (e: any) {
+    deleteError.value = e.data?.message ?? '삭제에 실패했습니다.'
+  }
 }
 </script>

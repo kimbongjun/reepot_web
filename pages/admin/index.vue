@@ -22,13 +22,17 @@ const stats = ref([
   { label: '활성 팝업', value: '-' },
 ])
 
-onMounted(async () => {
+const { data } = await useAsyncData('dashboard', async () => {
   const [inquiries, popups] = await Promise.all([
     $fetch<any[]>('/api/inquiry'),
     $fetch<any[]>('/api/popup/all'),
   ])
-  stats.value[0].value = String(inquiries.length)
-  stats.value[1].value = String(inquiries.filter((i) => !i.is_read).length)
-  stats.value[2].value = String(popups.filter((p) => p.is_active).length)
+  return { inquiries, popups }
 })
+
+if (data.value) {
+  stats.value[0].value = String(data.value.inquiries.length)
+  stats.value[1].value = String(data.value.inquiries.filter((i) => !i.is_read).length)
+  stats.value[2].value = String(data.value.popups.filter((p) => p.is_active).length)
+}
 </script>

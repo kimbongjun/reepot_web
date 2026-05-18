@@ -42,21 +42,23 @@
         </UiTable>
       </UiCardContent>
     </UiCard>
+    <p v-if="markError" class="mt-2 text-sm text-red-500">{{ markError }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth', layout: 'admin' })
 
-const inquiries = ref<any[]>([])
-
-async function load() {
-  inquiries.value = await $fetch<any[]>('/api/inquiry')
-}
-await load()
+const markError = ref('')
+const { data: inquiries, error: loadError } = await useFetch<any[]>('/api/inquiry')
 
 async function markRead(item: any) {
-  await $fetch(`/api/inquiry/${item.id}`, { method: 'PUT' })
-  item.is_read = 1
+  markError.value = ''
+  try {
+    await $fetch(`/api/inquiry/${item.id}`, { method: 'PUT' })
+    item.is_read = true
+  } catch (e: any) {
+    markError.value = e.data?.message ?? '처리에 실패했습니다.'
+  }
 }
 </script>

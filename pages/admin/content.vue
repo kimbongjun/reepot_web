@@ -42,10 +42,21 @@
 definePageMeta({ middleware: 'auth', layout: 'admin' })
 
 const contentStore = useContentStore()
-await contentStore.fetchAll()
+const saveErrors = ref<Record<number, string>>({})
+
+const { error: loadError } = await useFetch('/api/content', {
+  onResponse({ response }) {
+    contentStore.items = response._data
+  },
+})
 
 async function save(item: { id: number; value: string; type: string }) {
-  await contentStore.update(item.id, item.value, item.type)
-  alert('저장되었습니다.')
+  saveErrors.value[item.id] = ''
+  try {
+    await contentStore.update(item.id, item.value, item.type)
+    alert('저장되었습니다.')
+  } catch (e: any) {
+    saveErrors.value[item.id] = e.data?.message ?? '저장에 실패했습니다.'
+  }
 }
 </script>
