@@ -1,7 +1,10 @@
-import { describe, it, expect, vi } from 'vitest'
+// tests/unit/server/content.test.ts
+import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('~/server/utils/db', () => ({ query: vi.fn(), execute: vi.fn() }))
 import { query, execute } from '~/server/utils/db'
+
+afterEach(() => vi.unstubAllGlobals())
 
 describe('GET /api/content', () => {
   it('returns all content items', async () => {
@@ -17,23 +20,19 @@ describe('GET /api/content', () => {
 
 describe('PUT /api/content/:id', () => {
   it('updates content value', async () => {
+    vi.stubGlobal('readBody', vi.fn().mockResolvedValue({ value: '새 제목', type: 'text' }))
+    vi.stubGlobal('getRouterParam', vi.fn().mockReturnValue('1'))
     vi.mocked(execute).mockResolvedValue({ affectedRows: 1 } as any)
     const { default: handler } = await import('~/server/api/content/[id].put')
-    const event = {
-      context: { params: { id: '1' } },
-      readBody: vi.fn().mockResolvedValue({ value: '새 제목', type: 'text' }),
-    } as any
-    const result = await handler(event)
+    const result = await handler({} as any)
     expect(result).toMatchObject({ ok: true })
   })
 
   it('throws 404 when content not found', async () => {
+    vi.stubGlobal('readBody', vi.fn().mockResolvedValue({ value: '없음', type: 'text' }))
+    vi.stubGlobal('getRouterParam', vi.fn().mockReturnValue('999'))
     vi.mocked(execute).mockResolvedValue({ affectedRows: 0 } as any)
     const { default: handler } = await import('~/server/api/content/[id].put')
-    const event = {
-      context: { params: { id: '999' } },
-      readBody: vi.fn().mockResolvedValue({ value: '없음', type: 'text' }),
-    } as any
-    await expect(handler(event)).rejects.toMatchObject({ statusCode: 404 })
+    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 404 })
   })
 })
