@@ -2,7 +2,6 @@ import { verifyToken } from '~/server/utils/jwt'
 
 const PROTECTED_PREFIXES = [
   '/api/content',
-  '/api/popup/all',
   '/api/popup',
   '/api/inquiry',
 ]

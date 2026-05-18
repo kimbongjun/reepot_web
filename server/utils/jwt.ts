@@ -5,12 +5,16 @@ interface AdminPayload {
   username: string
 }
 
+function getSecret(): string {
+  const secret = process.env.JWT_SECRET
+  if (!secret) throw new Error('JWT_SECRET environment variable is not set')
+  return secret
+}
+
 export function signToken(payload: AdminPayload, expiresIn = '8h'): string {
-  const secret = process.env.JWT_SECRET ?? useRuntimeConfig().jwtSecret
-  return jwt.sign(payload, secret, { expiresIn } as jwt.SignOptions)
+  return jwt.sign(payload, getSecret(), { expiresIn } as jwt.SignOptions)
 }
 
 export function verifyToken(token: string): AdminPayload {
-  const secret = process.env.JWT_SECRET ?? useRuntimeConfig().jwtSecret
-  return jwt.verify(token, secret) as AdminPayload
+  return jwt.verify(token, getSecret()) as AdminPayload
 }
