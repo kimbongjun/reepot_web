@@ -30,9 +30,10 @@ const { data } = await useAsyncData('dashboard', async () => {
   return { inquiries, popups }
 })
 
-if (data.value) {
-  stats.value[0].value = String(data.value.inquiries.length)
-  stats.value[1].value = String(data.value.inquiries.filter((i) => !i.is_read).length)
-  stats.value[2].value = String(data.value.popups.filter((p) => p.is_active).length)
-}
+watch(data, (val) => {
+  if (!val) return
+  stats.value[0].value = String(val.inquiries.length)
+  stats.value[1].value = String(val.inquiries.filter((i: any) => !i.is_read).length)
+  stats.value[2].value = String(val.popups.filter((p: any) => p.is_active).length)
+}, { immediate: true })
 </script>
