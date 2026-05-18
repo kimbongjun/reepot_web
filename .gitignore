@@ -6,3 +6,5 @@ public/uploads/
 *.ppk
 *.pem
 .mcp.json
+playwright-report/
+test-results/

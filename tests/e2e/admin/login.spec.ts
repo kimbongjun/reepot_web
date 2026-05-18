@@ -17,7 +17,7 @@ test('shows error for invalid credentials', async ({ page }) => {
 test('logs in successfully and shows dashboard', async ({ page }) => {
   await page.goto('/admin/login')
   await page.fill('#username', 'admin')
-  await page.fill('#password', 'Admin2026!')
+  await page.fill('#password', process.env.ADMIN_PASSWORD ?? 'Admin2026!')
   await page.click('button[type=submit]')
   await expect(page).toHaveURL('/admin')
   await expect(page.locator('h1')).toContainText('대시보드')
