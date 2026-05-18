@@ -8,6 +8,21 @@ export default {
     './pages/**/*.vue',
     './app.vue',
   ],
-  theme: { extend: {} },
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          primary: '#35373A',
+          cta:     '#656565',
+          muted:   '#5F5F5F',
+          subtle:  '#797979',
+          light:   '#F0F0F0',
+        },
+      },
+      fontFamily: {
+        sans: ['Pretendard', 'Inter', 'sans-serif'],
+      },
+    },
+  },
   plugins: [],
 } satisfies Config
