@@ -1,0 +1,8 @@
+.env
+.output/
+.nuxt/
+node_modules/
+public/uploads/
+*.ppk
+*.pem
+.mcp.json
